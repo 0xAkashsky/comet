@@ -1,0 +1,9 @@
+{
+  "name": "acme-gateway",
+  "version": "1.4.0",
+  "private": true,
+  "main": "server.js",
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

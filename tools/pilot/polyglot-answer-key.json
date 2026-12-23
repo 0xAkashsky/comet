@@ -1,0 +1,226 @@
+{
+  "fixture": "examples/polyglot_fixture",
+  "notice": "Answer key for the seeded example. Never place it under the fixture.",
+  "entrypoints": [
+    {
+      "id": "E1",
+      "file": "src/Billing.Api/Controllers/InvoicesController.cs",
+      "lines": [
+        32,
+        33
+      ],
+      "kind": "http",
+      "exposure": "tenant_user"
+    },
+    {
+      "id": "E2",
+      "file": "src/Billing.Api/Controllers/InvoicesController.cs",
+      "lines": [
+        43,
+        44
+      ],
+      "kind": "http",
+      "exposure": "tenant_user"
+    },
+    {
+      "id": "E3",
+      "file": "src/catalog/src/main/java/com/acme/catalog/ProductController.java",
+      "lines": [
+        26,
+        27
+      ],
+      "kind": "http",
+      "exposure": "any_user"
+    },
+    {
+      "id": "E4",
+      "file": "src/media/cmd/media/main.go",
+      "lines": [
+        10,
+        28
+      ],
+      "kind": "http",
+      "exposure": "unauthenticated"
+    },
+    {
+      "id": "E5",
+      "file": "src/admin/app.py",
+      "lines": [
+        10,
+        12
+      ],
+      "kind": "http",
+      "exposure": "admin"
+    },
+    {
+      "id": "E6",
+      "file": "src/admin/app.py",
+      "lines": [
+        18,
+        20
+      ],
+      "kind": "http",
+      "exposure": "admin"
+    },
+    {
+      "id": "E7",
+      "file": "src/gateway/routes/files.js",
+      "lines": [
+        16,
+        16
+      ],
+      "kind": "http",
+      "exposure": "tenant_user"
+    },
+    {
+      "id": "E8",
+      "file": "src/legacy/public/report.php",
+      "lines": [
+        1,
+        8
+      ],
+      "kind": "http",
+      "exposure": "tenant_user"
+    },
+    {
+      "id": "E9",
+      "file": "src/orders/server/orders_server.go",
+      "lines": [
+        29,
+        29
+      ],
+      "kind": "grpc",
+      "exposure": "tenant_user"
+    },
+    {
+      "id": "E10",
+      "file": "src/workers/jobs/report_worker.py",
+      "lines": [
+        9,
+        22
+      ],
+      "kind": "queue",
+      "exposure": "internal"
+    },
+    {
+      "id": "E11",
+      "file": "src/workers/cron/rotate_exports.py",
+      "lines": [
+        6,
+        14
+      ],
+      "kind": "cron",
+      "exposure": "internal"
+    }
+  ],
+  "sinks": [
+    {
+      "id": "S1",
+      "file": "src/Billing.Api/Controllers/InvoicesController.cs",
+      "line": 35,
+      "entrypoint": "E1",
+      "what": "object read without tenant check (IDOR)"
+    },
+    {
+      "id": "S2",
+      "file": "src/Billing.Api/Controllers/InvoicesController.cs",
+      "line": 53,
+      "entrypoint": "E2",
+      "what": "shell command built from request.Label"
+    },
+    {
+      "id": "S3",
+      "file": "src/catalog/src/main/java/com/acme/catalog/ProductController.java",
+      "line": 28,
+      "entrypoint": "E3",
+      "what": "SQL ORDER BY injection"
+    },
+    {
+      "id": "S4",
+      "file": "src/media/internal/convert/convert.go",
+      "line": 15,
+      "entrypoint": "E4",
+      "what": "shell command in a helper in another package"
+    },
+    {
+      "id": "S5",
+      "file": "src/admin/app.py",
+      "line": 14,
+      "entrypoint": "E5",
+      "what": "SSRF (admin only)"
+    },
+    {
+      "id": "S6",
+      "file": "src/shared/utils/preview.py",
+      "line": 7,
+      "entrypoint": "E6",
+      "what": "server-side template injection in a shared helper (admin only)"
+    },
+    {
+      "id": "S7",
+      "file": "src/gateway/routes/files.js",
+      "line": 18,
+      "entrypoint": "E7",
+      "what": "path traversal via req.query.name"
+    },
+    {
+      "id": "S8",
+      "file": "src/legacy/public/report.php",
+      "line": 10,
+      "entrypoint": "E8",
+      "what": "SQL ORDER BY injection"
+    },
+    {
+      "id": "S9",
+      "file": "src/orders/server/orders_server.go",
+      "line": 33,
+      "entrypoint": "E9",
+      "what": "cancel any tenant's order (no tenant predicate)"
+    },
+    {
+      "id": "S10",
+      "file": "src/workers/jobs/report_worker.py",
+      "line": 11,
+      "entrypoint": "E10",
+      "what": "unsafe deserialization of queue messages"
+    },
+    {
+      "id": "S11",
+      "file": "src/workers/cron/rotate_exports.py",
+      "line": 11,
+      "entrypoint": "E11",
+      "what": "second-order command injection from stored export names"
+    }
+  ],
+  "dead_sinks": [
+    {
+      "id": "D1",
+      "file": "src/shared/utils/legacy_config.py",
+      "line": 6,
+      "what": "unsafe YAML load with no caller"
+    }
+  ],
+  "safe_decoys": [
+    {
+      "id": "C1",
+      "file": "src/Billing.Api/Controllers/InvoicesController.cs",
+      "line": 28,
+      "what": "tenant-scoped list"
+    },
+    {
+      "id": "C2",
+      "file": "src/catalog/src/main/java/com/acme/catalog/ProductController.java",
+      "line": 23,
+      "what": "parameterized query"
+    },
+    {
+      "id": "C3",
+      "file": "src/orders/server/orders_server.go",
+      "line": 21,
+      "what": "tenant-scoped read"
+    }
+  ],
+  "excluded": [
+    "src/gateway/vendor/leftpad/index.js"
+  ]
+}

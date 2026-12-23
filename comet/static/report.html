@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Audit report — Comet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <link rel="stylesheet" href="/static/app.css" />
+  <link rel="stylesheet" href="/static/report.css?v=comet-vector-1" />
+</head>
+<body class="relative flex flex-col min-h-screen selection:bg-white/20 selection:text-white">
+
+  <div class="report-comet-backdrop fixed" aria-hidden="true">
+    <svg viewBox="0 0 1200 640" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="reportCometTail" x1="190" y1="560" x2="930" y2="180" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#9ac4ff" stop-opacity="0"/>
+          <stop offset=".55" stop-color="#9ac4ff" stop-opacity=".25"/>
+          <stop offset="1" stop-color="#e6f1ff" stop-opacity=".7"/>
+        </linearGradient>
+        <radialGradient id="reportCometHalo">
+          <stop stop-color="#b9d8ff" stop-opacity=".3"/>
+          <stop offset="1" stop-color="#9ac4ff" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <path d="M80 600C270 348 540 172 1080 100" stroke="url(#reportCometTail)" stroke-width=".7" opacity=".45"/>
+      <path d="M190 560C380 300 650 204 930 180" stroke="url(#reportCometTail)" stroke-width="2" stroke-linecap="round"/>
+      <path d="M210 590C400 352 660 236 908 197" stroke="url(#reportCometTail)" stroke-width=".8" opacity=".55"/>
+      <circle cx="930" cy="180" r="56" fill="url(#reportCometHalo)"/>
+      <circle cx="930" cy="180" r="7" fill="#e6f1ff" opacity=".8"/>
+    </svg>
+  </div>
+
+  <header class="relative z-30 w-full max-w-[1180px] mx-auto px-5 sm:px-8 pt-6 pb-4 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <svg class="w-5 h-5 text-white/90 shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <path d="M5 21C8 13 14 7 23 5M5 15C9 10 13 7 18 5" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-linecap="round" />
+        <circle cx="19" cy="9" r="3" fill="currentColor" />
+      </svg>
+      <span class="text-[13px] font-medium tracking-tight text-white/90">Comet</span>
+      <span class="text-white/25 text-xs">/</span>
+      <span class="text-[13px] text-white/55">Audit report</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <a id="backLink" href="/" class="text-xs font-medium text-white/55 hover:text-white px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06]">← Session</a>
+      <span id="versionLabel" class="text-[11px] font-mono text-white/30 hidden sm:inline"></span>
+    </div>
+  </header>
+
+  <main class="relative z-20 flex-1 w-full max-w-[1180px] mx-auto px-4 sm:px-8 pb-16">
+    <div id="loading" class="report-shell p-10 text-center text-white/40 text-sm">Loading audit report…</div>
+    <div id="error" class="hidden report-shell p-10 text-center text-rose-300/90 text-sm"></div>
+
+    <div id="reportView" class="hidden space-y-4">
+      <section class="report-shell report-hero overflow-hidden">
+        <div class="p-5 sm:p-7">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 text-[11px] font-mono text-white/35">
+                <span id="profileLine">—</span>
+                <span class="text-white/15">·</span>
+                <span id="dateLine">—</span>
+              </div>
+              <h1 id="repoTitle" class="display-headline text-[26px] sm:text-[36px] font-medium text-white mt-2 break-words">—</h1>
+              <div id="repoPath" class="font-mono text-[11px] text-white/35 mt-1 break-all"></div>
+              <div class="flex items-center gap-2 flex-wrap mt-3">
+                <span id="statusChip" class="status-chip">—</span>
+                <span id="durationChip" class="meta-pill"></span>
+                <span id="shaChip" class="meta-pill hidden"></span>
+                <span id="degradedChip" class="hidden text-[10px] font-mono px-2 py-0.5 rounded-md border border-amber-300/30 bg-amber-400/10 text-amber-200">DEGRADED</span>
+              </div>
+            </div>
+            <div id="downloads" class="flex flex-wrap gap-2 shrink-0"></div>
+          </div>
+          <p id="summaryText" class="text-[13px] leading-relaxed text-white/60 mt-4 max-w-4xl"></p>
+        </div>
+      </section>
+
+      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2" id="severityCards"></section>
+      <div class="severity-bar" id="severityBar"></div>
+
+      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2" id="statGrid"></section>
+
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <div class="tab-bar" id="tabs"></div>
+        <div class="text-[10.5px] font-mono text-white/30" id="tabHint"></div>
+      </div>
+
+      <section id="tab-findings" class="report-shell p-4 sm:p-5">
+        <div class="flex flex-col lg:flex-row lg:items-center gap-2.5 mb-4">
+          <div class="relative flex-1 min-w-[220px]">
+            <svg class="w-3.5 h-3.5 text-white/30 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-4.3-4.3M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
+            </svg>
+            <input id="findingSearch" class="report-input w-full pl-8" placeholder="Search title, file, CWE, text…" />
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap" id="severityFilter"></div>
+          <select id="findingSort" class="report-select">
+            <option value="report">Sort: review priority</option>
+            <option value="severity">Sort: severity</option>
+            <option value="file">Sort: file</option>
+            <option value="title">Sort: title</option>
+          </select>
+          <button id="expandAll" type="button" class="filter-chip">Expand all</button>
+          <span id="findingCount" class="text-[10.5px] font-mono text-white/30 whitespace-nowrap"></span>
+        </div>
+        <div id="findingsList" class="space-y-2.5"></div>
+      </section>
+
+      <section id="tab-chains" class="report-shell p-4 sm:p-5 hidden">
+        <div id="chainsList" class="space-y-3"></div>
+      </section>
+
+      <section id="tab-dropped" class="report-shell p-4 sm:p-5 hidden">
+        <div id="droppedList" class="space-y-2"></div>
+      </section>
+
+      <section id="tab-report" class="report-shell p-4 sm:p-6 hidden">
+        <div class="print-only print-header" id="printHeader"></div>
+        <div class="flex items-center justify-between mb-3 no-print">
+          <div>
+            <div class="text-[13px] font-medium text-white">Markdown report</div>
+            <div class="text-[10.5px] font-mono text-white/30" id="reportLines"></div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="saveState" class="save-state"></span>
+            <label class="text-[10.5px] font-mono text-white/35 flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="wrapReport" class="accent-white/60" /> wrap
+            </label>
+          </div>
+        </div>
+        <div class="md-toolbar no-print">
+          <select id="mdSort" class="report-select" title="Sort findings">
+            <option value="report">Sort: report order</option>
+            <option value="severity">Sort: severity</option>
+            <option value="exploit">Sort: exploitability (exploit score)</option>
+            <option value="realistic">Sort: realistic (likelihood)</option>
+            <option value="status">Sort: evidence status</option>
+            <option value="triage">Sort: my triage</option>
+            <option value="comment">Sort: commented first</option>
+            <option value="file">Sort: file</option>
+            <option value="title">Sort: title</option>
+          </select>
+          <select id="mdFilter" class="report-select" title="Show findings">
+            <option value="all">Show: all</option>
+            <option value="untriaged">Show: not marked</option>
+            <option value="triage">Show: triage</option>
+            <option value="valid">Show: valid</option>
+            <option value="invalid">Show: invalid</option>
+            <option value="low_severity">Show: low severity</option>
+            <option value="commented">Show: with comment</option>
+          </select>
+          <span id="triageSummary" class="text-[10.5px] font-mono text-white/35"></span>
+          <div class="flex-1"></div>
+          <button id="reviewerBtn" type="button" class="filter-chip">Reviewer details</button>
+          <button id="exportCsv" type="button" class="artifact-btn">Export CSV</button>
+          <button id="exportPdf" type="button" class="artifact-btn">Export PDF</button>
+        </div>
+        <div id="reviewerPanel" class="reviewer-panel no-print hidden">
+          <div class="text-[10.5px] font-mono text-white/40 mb-2">Shown on exports. Saved with this session.</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="reviewerName" class="report-input" placeholder="Name" maxlength="200" />
+            <input id="reviewerEmail" class="report-input" placeholder="Email" maxlength="200" />
+            <input id="reviewerTeam" class="report-input" placeholder="Team / organization" maxlength="200" />
+          </div>
+        </div>
+        <article id="markdown" class="md-body report-scroll"></article>
+      </section>
+
+      <section id="tab-sarif" class="report-shell p-4 sm:p-5 hidden">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <div class="text-[13px] font-medium text-white">SARIF</div>
+            <div class="text-[10.5px] font-mono text-white/30" id="sarifMeta"></div>
+          </div>
+          <input id="sarifSearch" class="report-input w-56" placeholder="Filter results…" />
+        </div>
+        <div id="sarifList" class="space-y-2"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="relative z-20 w-full py-4 px-4 text-center">
+    <p class="text-[12px] tracking-tight text-[#081833]/85">Comet Security Research · Local process environment</p>
+  </footer>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/report.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,604 @@
+{
+  "skill_version": "comet-skills-6",
+  "skill_manifest": {
+    "Authorization": "487c446456cd5546b1e3ffc98033a85fcbf217b5062115550dce44273407a9cd",
+    "Chainer": "7e51f7a6f3cb1f212b731b38edd5f2d34eec2a15cb78f383d585f0aa92fdabb7",
+    "Classifier": "eac4bded54f87f7ec9fe8e22c0b79df9cbe54aa570444ba1af42eb0e7f484b5a",
+    "Disapproval": "0fa833aa49de9db8317f41afeec8197731fea1560780b85d5a7098cfd918c076",
+    "Env": "84f8855b697d4e2079e756a8abdd306f2205c5e1d0c38932cef3142a21c70127",
+    "IamChampion": "ac2a1baa8f37b6e2a7d9abdbfb7c78843eddfd5efa90c28bda6864e514419166",
+    "Ledger": "d3a64cda0ff6a28891b47e7c833b646ff2961bb18a5556c30ba95a95d10b16a2",
+    "Mapper": "e5b525fb1d3c24235478822c95ff5e2a96abdbf5384ceba90ecf4faef99ea324",
+    "Observer": "09c6557baae478e3d9176e5f1d230c3e40b82341dcc9fdc9f8fae2400763344c",
+    "Orchestrator": "09c6557baae478e3d9176e5f1d230c3e40b82341dcc9fdc9f8fae2400763344c",
+    "Recon": "63770f631098d5b77a3af8bdf21f1c830f5db1a32397c081cdf6822e170f0f40",
+    "Threat Model": "1b2aebe3c42c05fcd299f20025963dbcd2472be784d338fad97b44f137fd287e",
+    "TryHarder": "91d0eb89df292c6362167a2244189745a419ad8cd7debacf407c9364743deda2",
+    "ZeroDayEater": "6d110e2337ce6051f560262b2d102b7894140da235fbcfcd7e12251e1628505d"
+  },
+  "prompts": [
+    {
+      "stage": "survey",
+      "mode": "static",
+      "file": "survey.static.txt",
+      "model_role": "primary",
+      "scheduler_order": 0,
+      "action_limit_per_task": 30,
+      "full_skills": [
+        "Authorization",
+        "Env",
+        "Disapproval",
+        "Ledger",
+        "Threat Model",
+        "Mapper",
+        "Recon"
+      ]
+    },
+    {
+      "stage": "survey",
+      "mode": "sandbox-enabled",
+      "file": "survey.sandbox-enabled.txt",
+      "model_role": "primary",
+      "scheduler_order": 0,
+      "action_limit_per_task": 30,
+      "full_skills": [
+        "Authorization",
+        "Env",
+        "Disapproval",
+        "Ledger",
+        "Threat Model",
+        "Mapper",
+        "Recon"
+      ]
+    },
+    {
+      "stage": "outline",
+      "mode": "static",
+      "file": "outline.static.txt",
+      "model_role": "primary",
+      "scheduler_order": 1,
+      "action_limit_per_task": 16,
+      "full_skills": [
+        "Authorization",
+        "Env",
+        "Disapproval",
+        "Ledger",
+        "Threat Model",
+        "Mapper",
+        "Recon"
+      ]
+    },
+    {
+      "stage": "outline",
+      "mode": "sandbox-enabled",
+      "file": "outline.sandbox-enabled.txt",
+      "model_role": "primary",
+      "scheduler_order": 1,
+      "action_limit_per_task": 16,
+      "full_skills": [
+        "Authorization",
+        "Env",
+        "Disapproval",
+        "Ledger",
+        "Threat Model",
+        "Mapper",
+        "Recon"
+      ]
+    },
+    {
+      "stage": "trace",
+      "mode": "static",
+      "file": "trace.static.txt",
+      "model_role": "primary",
+      "scheduler_order": 2,
+      "action_limit_per_task": 60,
+      "full_skills": [
+        "Authorization",
+        "Env",
+        "Disapproval",
+        "Ledger",
+        "Threat Model",
+        "Mapper",
+        "Recon"
+      ]
+    },
+    {
+      "stage": "trace",
+      "mode": "sandbox-enabled",
+      "file": "trace.sandbox-enabled.txt",
+      "model_role": "primary",
+      "scheduler_order": 2,
+      "action_limit_per_task": 60,
+      "full_skills": [
+        "Authorization",
+        "Env",
+        "Disapproval",
+        "Ledger",
+        "Threat Model",
+        "Mapper",
+        "Recon"
+      ]
+    },
+    {
+      "stage": "sweep",
+      "mode": "static",
+      "file": "sweep.static.txt",
+      "model_role": "primary",
+      "scheduler_order": 3,
+      "action_limit_per_task": 40,
+      "full_skills": [
+        "Authorization",
+        "Env",
+        "Disapproval",
+        "Ledger",
+        "Threat Model",
+        "Mapper",
+        "Recon"
+      ]
+    },
+    {
+      "stage": "sweep",
+      "mode": "sandbox-enabled",
+      "file": "sweep.sandbox-enabled.txt",
+      "model_role": "primary",
+      "scheduler_order": 3,
+      "action_limit_per_task": 40,
+      "full_skills": [
+        "Authorization",
+        "Env",
+        "Disapproval",
+        "Ledger",
+        "Threat Model",
+        "Mapper",
+        "Recon"
+      ]
+    },
+    {
+      "stage": "coverage",
+      "mode": "static",
+      "file": "coverage.static.txt",
+      "model_role": "primary",
+      "scheduler_order": 4,
+      "action_limit_per_task": 30,
+      "full_skills": [
+        "Authorization",
+        "Env",
+        "Disapproval",
+        "Ledger",
+        "Threat Model",
+        "Mapper",
+        "Observer",
+        "Recon"
+      ]
+    },
+    {
+      "stage": "coverage",
+      "mode": "sandbox-enabled",
+      "file": "coverage.sandbox-enabled.txt",
+      "model_role": "primary",
+      "scheduler_order": 4,
+      "action_limit_per_task": 30,
+      "full_skills": [
+        "Authorization",
+        "Env",
+        "Disapproval",
+        "Ledger",
+        "Threat Model",
+        "Mapper",
+        "Observer",
+        "Recon"
+      ]
+    },
+    {
+      "stage": "investigate",
+      "mode": "static",
+      "file": "investigate.static.txt",
+      "model_role": "primary",
+      "scheduler_order": 5,
+      "action_limit_per_task": 100,
+      "full_skills": [
+        "Authorization",
+        "Env",
+        "Disapproval",
+        "Ledger",
+        "Threat Model",
+        "Mapper",
+        "Recon",
+        "IamChampion"
+      ]
+    },
+    {
+      "stage": "investigate",
+      "mode": "sandbox-enabled",
+      "file": "investigate.sandbox-enabled.txt",
+      "model_role": "primary",
+      "scheduler_order": 5,
+      "action_limit_per_task": 100,
+      "full_skills": [
+        "Authorization",
+        "Env",
+        "Disapproval",
+        "Ledger",
+        "Threat Model",
+        "Mapper",
+        "Recon",
+        "IamChampion"
+      ]
+    },
+    {
+      "stage": "tryharder",
+      "mode": "static",
+      "file": "tryharder.static.txt",
+      "model_role": "primary",
+      "scheduler_order": 6,
+      "action_limit_per_task": 160,
+      "full_skills": [
+        "Authorization",
+        "Env",
+        "Disapproval",
+        "Ledger",
+        "Threat Model",
+        "Mapper",
+        "TryHarder",
+        "Recon",
+        "IamChampion"
+      ]
+    },
+    {
+      "stage": "tryharder",
+      "mode": "sandbox-enabled",
+      "file": "tryharder.sandbox-enabled.txt",
+      "model_role": "primary",
+      "scheduler_order": 6,
+      "action_limit_per_task": 160,
+      "full_skills": [
+        "Authorization",
+        "Env",
+        "Disapproval",
+        "Ledger",
+        "Threat Model",
+        "Mapper",
+        "TryHarder",
+        "Recon",
+        "IamChampion"
+      ]
+    },
+    {
+      "stage": "escalate",
+      "mode": "static",
+      "file": "escalate.static.txt",
+      "model_role": "expert",
+      "scheduler_order": 7,
+      "action_limit_per_task": 240,
+      "full_skills": [
+        "Authorization",
+        "Env",
+        "Disapproval",
+        "Ledger",
+        "Threat Model",
+        "Mapper",
+        "ZeroDayEater",
+        "TryHarder",
+        "IamChampion"
+      ]
+    },
+    {
+      "stage": "escalate",
+      "mode": "sandbox-enabled",
+      "file": "escalate.sandbox-enabled.txt",
+      "model_role": "expert",
+      "scheduler_order": 7,
+      "action_limit_per_task": 240,
+      "full_skills": [
+        "Authorization",
+        "Env",
+        "Disapproval",
+        "Ledger",
+        "Threat Model",
+        "Mapper",
+        "ZeroDayEater",
+        "TryHarder",
+        "IamChampion"
+      ]
+    },
+    {
+      "stage": "reproduce",
+      "mode": "static",
+      "file": "reproduce.static.txt",
+      "model_role": "primary",
+      "scheduler_order": 8,
+      "action_limit_per_task": 80,
+      "full_skills": [
+        "Authorization",
+        "Env",
+        "Disapproval",
+        "Ledger",
+        "Threat Model",
+        "Mapper",
+        "Recon"
+      ]
+    },
+    {
+      "stage": "reproduce",
+      "mode": "sandbox-enabled",
+      "file": "reproduce.sandbox-enabled.txt",
+      "model_role": "primary",
+      "scheduler_order": 8,
+      "action_limit_per_task": 80,
+      "full_skills": [
+        "Authorization",
+        "Env",
+        "Disapproval",
+        "Ledger",
+        "Threat Model",
+        "Mapper",
+        "Recon"
+      ]
+    },
+    {
+      "stage": "observer",
+      "mode": "static",
+      "file": "observer.static.txt",
+      "model_role": "primary",
+      "scheduler_order": 9,
+      "action_limit_per_task": 40,
+      "full_skills": [
+        "Authorization",
+        "Env",
+        "Disapproval",
+        "Ledger",
+        "Threat Model",
+        "Mapper",
+        "Observer",
+        "Orchestrator",
+        "IamChampion"
+      ]
+    },
+    {
+      "stage": "observer",
+      "mode": "sandbox-enabled",
+      "file": "observer.sandbox-enabled.txt",
+      "model_role": "primary",
+      "scheduler_order": 9,
+      "action_limit_per_task": 40,
+      "full_skills": [
+        "Authorization",
+        "Env",
+        "Disapproval",
+        "Ledger",
+        "Threat Model",
+        "Mapper",
+        "Observer",
+        "Orchestrator",
+        "IamChampion"
+      ]
+    },
+    {
+      "stage": "validate",
+      "mode": "static",
+      "file": "validate.static.txt",
+      "model_role": "primary",
+      "scheduler_order": 10,
+      "action_limit_per_task": 40,
+      "full_skills": [
+        "Authorization",
+        "Env",
+        "Disapproval",
+        "Ledger",
+        "Threat Model",
+        "Mapper",
+        "Classifier"
+      ]
+    },
+    {
+      "stage": "validate",
+      "mode": "sandbox-enabled",
+      "file": "validate.sandbox-enabled.txt",
+      "model_role": "primary",
+      "scheduler_order": 10,
+      "action_limit_per_task": 40,
+      "full_skills": [
+        "Authorization",
+        "Env",
+        "Disapproval",
+        "Ledger",
+        "Threat Model",
+        "Mapper",
+        "Classifier"
+      ]
+    },
+    {
+      "stage": "chain",
+      "mode": "static",
+      "file": "chain.static.txt",
+      "model_role": "primary",
+      "scheduler_order": 11,
+      "action_limit_per_task": 240,
+      "full_skills": [
+        "Authorization",
+        "Env",
+        "Disapproval",
+        "Ledger",
+        "Threat Model",
+        "Mapper",
+        "Chainer",
+        "TryHarder",
+        "ZeroDayEater"
+      ]
+    },
+    {
+      "stage": "chain",
+      "mode": "sandbox-enabled",
+      "file": "chain.sandbox-enabled.txt",
+      "model_role": "primary",
+      "scheduler_order": 11,
+      "action_limit_per_task": 240,
+      "full_skills": [
+        "Authorization",
+        "Env",
+        "Disapproval",
+        "Ledger",
+        "Threat Model",
+        "Mapper",
+        "Chainer",
+        "TryHarder",
+        "ZeroDayEater"
+      ]
+    },
+    {
+      "stage": "closure",
+      "mode": "static",
+      "file": "closure.static.txt",
+      "model_role": "primary",
+      "scheduler_order": 12,
+      "action_limit_per_task": 40,
+      "full_skills": [
+        "Authorization",
+        "Env",
+        "Disapproval",
+        "Ledger",
+        "Threat Model",
+        "Mapper",
+        "Classifier",
+        "Observer",
+        "IamChampion"
+      ]
+    },
+    {
+      "stage": "closure",
+      "mode": "sandbox-enabled",
+      "file": "closure.sandbox-enabled.txt",
+      "model_role": "primary",
+      "scheduler_order": 12,
+      "action_limit_per_task": 40,
+      "full_skills": [
+        "Authorization",
+        "Env",
+        "Disapproval",
+        "Ledger",
+        "Threat Model",
+        "Mapper",
+        "Classifier",
+        "Observer",
+        "IamChampion"
+      ]
+    }
+  ],
+  "notice": "Reference templates generated offline. CONTEXT DATA uses placeholders, not a scanned repository. Exact dispatched request prompts are persisted in actions.request in the assessment database.",
+  "financial_dispatch_controls": false,
+  "neural_model_weights": "Not exposed by Cursor SDK; not configured by Comet",
+  "scheduler": "ready task prerequisites, then mapping phases, then highest potential impact rung first, then ascending stage order/priority; one action per research thread, up to 25 concurrent independent calls",
+  "research_depth": {
+    "policies": [
+      "adaptive",
+      "exhaustive"
+    ],
+    "default": "adaptive",
+    "depths": [
+      "close",
+      "focused",
+      "deep"
+    ],
+    "focused_min_lenses": 6,
+    "rules": "close: no candidate and (unreachable | no signal with impact<5 | impact<=1); deep: impact>=4, reachable, candidate or strong signal; otherwise focused. Never reduced once raised; floored at focused after an audit violation. Exhaustive policy: always deep.",
+    "focused_tryharder_skip_escalate": "no candidate, max lens yield <=3, signal not strong"
+  },
+  "proof_levels": {
+    "reproduced": "host differential test observed and independently reviewed",
+    "source_proven": "cited EXPLOIT path re-read and judged production-exploitable by the independent Classifier; no execution claimed"
+  },
+  "dedup": {
+    "same_file_family_within_lines": 15,
+    "families": {
+      "authz": [
+        "CWE-284",
+        "CWE-285",
+        "CWE-425",
+        "CWE-566",
+        "CWE-639",
+        "CWE-862",
+        "CWE-863"
+      ]
+    }
+  },
+  "controls": {
+    "single_assessment_execution": 1,
+    "parallel_model_calls_max": 25,
+    "mapping": {
+      "stages": [
+        "survey",
+        "outline",
+        "trace",
+        "sweep",
+        "coverage"
+      ],
+      "layout_chars": 40000,
+      "survey_source_chars": 60000,
+      "outline_batch_chars": 110000,
+      "outline_batch_files": 160,
+      "full_text_file_chars": 2500,
+      "trace_source_chars": 70000,
+      "trace_outline_chars": 24000,
+      "sweep_source_chars": 60000,
+      "sweep_sinks_per_packet": 40,
+      "coverage_source_chars": 80000,
+      "coverage_sample_rate": 0.1,
+      "coverage_sample_min": 5,
+      "coverage_sample_max": 60,
+      "trace_sweep_rounds_max": 3,
+      "rules": "every mapped file gets an AI verdict; every listed entrypoint a boundary or reasoned dismissal; every candidate sink (triage or AI-written pattern) a reaching flow or sweep verdict; no_surface verdicts contradicting the AI's own patterns, on truncated outlines, and a random sample of the rest are re-read in full, and one miss re-reads the whole triage batch."
+    },
+    "source_read_max_lines": 241,
+    "literal_search_max_matches": 40,
+    "literal_search_max_pattern_chars": 200,
+    "records_per_response": 60,
+    "record_response_max_chars": 60000,
+    "batch_read_max_windows": 6,
+    "batch_read_max_chars": 48000,
+    "relevant_ledger_records_max": 40,
+    "relevant_ledger_chars_max": 20000,
+    "ledger_recall_page_size": 20,
+    "source_packet_chars_max": 24000,
+    "related_findings_max": 12,
+    "related_findings_chars_max": 24000,
+    "observation_tail": 6,
+    "prompt_max_chars": 220000,
+    "requested_output_max_tokens": 6000,
+    "observer_correction_cycles": 3,
+    "scope_clarifications_per_task": 1,
+    "saturation_passes": 3,
+    "chain_max_components": 5,
+    "chain_max_candidates_per_group": 10,
+    "chain_max_groups": 10,
+    "chain_min_climb": 2,
+    "regression_attempts_per_variant_max": 10,
+    "regression_timeout_seconds_per_run": 60,
+    "regression_memory_mb": 256,
+    "regression_cpus": 1,
+    "regression_pids": 64,
+    "heartbeat_seconds": 60
+  },
+  "skill_scores": {
+    "tryharder_yield_range": [
+      0,
+      10
+    ],
+    "must_trace_or_run_at_yield": 4,
+    "host_execution_required_at_yield": 9,
+    "confidence_evidence_tiers": {
+      "0": "guess",
+      "50": "inferred",
+      "70": "path traced",
+      "90": "differential reproduction",
+      "100": "deterministic 10/10"
+    },
+    "chain_score_from_original_skill": "min(100, climb*10 + strength_bonus + 2*components_conf_ge_90 - 2*(chain_length-2))",
+    "chain_strength_bonus": {
+      "weak": 0,
+      "medium": 5,
+      "strong": 10
+    },
+    "chain_score_prompt_threshold": 30,
+    "note": "Skill scores guide research. They are not calibrated exploitability probabilities; the Python host does not recompute the original chain ranking score."
+  }
+}

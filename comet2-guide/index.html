@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Comet works</title>
+<meta name="description" content="How Comet finds code-level security flaws with language models, and how the harness keeps it exact, resumable and cheap.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="menu" class="icon menu" aria-label="Menu">☰</button>
+  <a class="logo" href="#/introduction">
+    <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><circle cx="22" cy="10" r="6" fill="currentColor"/><path d="M17 15 4 28" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M15 11 2 20M23 17 14 30" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".45"/></svg>
+    <span>Comet</span><em>How it works</em>
+  </a>
+  <button id="openSearch" class="searchbtn"><span>Search the guide</span><kbd>Ctrl K</kbd></button>
+  <a class="toplink" href="../comet2-atlas/index.html">System atlas ↗</a>
+</header>
+<div class="shell">
+  <aside id="sidebar"><nav id="nav"></nav></aside>
+  <main><article id="content"></article></main>
+  <aside id="toc" class="toc"></aside>
+</div>
+<div id="search" class="modal" hidden>
+  <div class="panel" role="dialog" aria-label="Search">
+    <input id="q" type="search" placeholder="Search stages, techniques, numbers…" autocomplete="off">
+    <div id="results"></div>
+  </div>
+</div>
+<script src="helpers.js"></script>
+<script src="pages-1.js"></script>
+<script src="pages-2.js"></script>
+<script src="pages-3.js"></script>
+<script src="pages-4.js"></script>
+<script src="pages-5.js"></script>
+<script src="pages-6.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

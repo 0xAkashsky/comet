@@ -1,0 +1,30 @@
+{
+  "session": "20261204T092151-fbe1d0",
+  "models": [
+    "composer-2.5"
+  ],
+  "known_estimated_usd": 0.135184,
+  "usage": {
+    "estimated_usd": 0.4852,
+    "unknown_calls": 1,
+    "calls": 26
+  },
+  "quality_checks": [
+    {
+      "title": "Cross-tenant document read via document_id (IDOR)",
+      "reportable": null,
+      "status": "path_traced"
+    },
+    {
+      "title": "Missing tenant check on document read (cross-tenant IDOR)",
+      "reportable": true,
+      "status": "path_traced"
+    },
+    {
+      "title": "Distinct KeyError on unknown document_id",
+      "reportable": false,
+      "status": "refuted"
+    }
+  ],
+  "notice": "Synthetic two-file pilot only; no large-repository cost or coverage claim."
+}

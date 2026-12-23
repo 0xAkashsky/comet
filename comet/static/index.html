@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comet — Security Research</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            cw: {
+              obsidian: '#000000',
+              midnight: '#030B1A',
+              cobalt: '#0A4EB8',
+              electric: '#1668E5',
+              ice: '#E6F1FF',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="/static/app.css?v=ui-7" />
+  <link rel="stylesheet" href="/static/scan.css?v=9" />
+</head>
+<body class="relative flex flex-col justify-between selection:bg-white/20 selection:text-white">
+
+  <div id="cometBackdrop" class="comet-backdrop" aria-hidden="true">
+    <svg id="cometOrbit" class="comet-orbit" viewBox="0 0 1200 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <path id="cometPath" d="M32 506 A568 430 0 0 1 1168 506" />
+        <linearGradient id="orbitTint" x1="32" y1="506" x2="1168" y2="506" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#9ac4ff" stop-opacity="0" />
+          <stop offset=".2" stop-color="#9ac4ff" stop-opacity=".2" />
+          <stop offset=".5" stop-color="#e6f1ff" stop-opacity=".36" />
+          <stop offset=".8" stop-color="#9ac4ff" stop-opacity=".2" />
+          <stop offset="1" stop-color="#9ac4ff" stop-opacity="0" />
+        </linearGradient>
+        <filter id="cometGlow" x="-200%" y="-200%" width="500%" height="500%">
+          <feGaussianBlur stdDeviation="3" />
+        </filter>
+      </defs>
+      <use href="#cometPath" stroke="url(#orbitTint)" stroke-width=".8" />
+      <path d="M12 522 A588 446 0 0 1 1188 522" stroke="url(#orbitTint)" stroke-width=".5" opacity=".3" />
+      <path class="comet-tail" d="M32 506 A568 430 0 0 1 1168 506" pathLength="1000" stroke="#b4d5ff" stroke-width="1.5" stroke-linecap="round" />
+      <g id="orbitPhases"></g>
+      <g class="comet-head">
+        <circle r="7" fill="#9ac4ff" opacity=".5" filter="url(#cometGlow)" />
+        <circle r="2.2" fill="#e6f1ff" />
+        <animateMotion dur="48s" repeatCount="indefinite"><mpath href="#cometPath" /></animateMotion>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.04;.96;1" dur="48s" repeatCount="indefinite" />
+      </g>
+    </svg>
+  </div>
+
+  <header class="relative z-30 w-full max-w-5xl mx-auto px-5 sm:px-8 pt-6 pb-4 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <svg class="w-5 h-5 text-white/90" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <path d="M5 21C8 13 14 7 23 5M5 15C9 10 13 7 18 5" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-linecap="round" />
+        <circle cx="19" cy="9" r="3" fill="currentColor" />
+      </svg>
+      <span class="text-[13px] font-medium tracking-tight text-white/90">Comet</span>
+      <span class="text-white/25 text-xs">/</span>
+      <span class="text-[13px] font-normal tracking-tight text-white/55">Security Research</span>
+    </div>
+
+    <div class="flex items-center gap-2 sm:gap-3">
+      <button id="sessionsBtn" type="button" aria-label="Audit sessions"
+              class="relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span class="hidden sm:inline">Sessions</span>
+        <span id="runningBadge" class="hidden min-w-[16px] h-4 px-1 rounded-full bg-emerald-400/90 text-black text-[10px] font-semibold items-center justify-center"></span>
+      </button>
+      <button id="newSessionBtn" type="button"
+              class="hidden text-xs font-medium text-white/60 hover:text-white transition-colors">
+        New audit
+      </button>
+      <span id="versionLabel" class="text-[12px] font-mono text-white/40">—</span>
+    </div>
+  </header>
+
+  <main id="mainContainer" class="relative z-20 flex-1 w-full max-w-[760px] mx-auto px-4 sm:px-0 flex flex-col justify-center py-8 transition-all duration-300">
+
+    <div id="heroSection" class="text-center mb-8 sm:mb-10">
+      <h1 class="display-headline text-[34px] sm:text-[48px] font-medium text-white">
+        Autonomous security audits,<br />grounded in your codebase.
+      </h1>
+    </div>
+
+    <section id="executionStream" class="hidden" aria-label="Scan">
+      <div id="threadMessages"></div>
+    </section>
+
+    <template id="scanTemplate">
+      <section class="scan-heading" aria-label="Scan progress">
+          <div class="scan-context">
+            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+            </svg>
+            <span id="activePathLabel"></span>
+            <span id="tElapsed" aria-label="Elapsed time"></span>
+            <button id="tPauseBtn" type="button" aria-label="Pause scan" title="Pause scan">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+                <rect x="2" y="1" width="3" height="10" rx="1"/><rect x="7" y="1" width="3" height="10" rx="1"/>
+              </svg>
+            </button>
+            <button id="tCancelBtn" type="button" class="pill" hidden title="Stops outstanding requests. Unfinished work may need a paid retry. Completed work stays saved.">Cancel in-flight</button>
+          </div>
+        <h1 id="tSummary" class="display-headline"></h1>
+        <div id="tActivity"></div>
+        <div id="tPhases" aria-label="Stage groups"></div>
+        <div id="phaseDetail" hidden></div>
+        <div id="tBanner" role="alert" hidden></div>
+        <div id="tResumePanel" hidden>
+          <button id="tResumeBtn" type="button" class="pill">Resume scan</button>
+          <p>Continues saved checkpoints with this session’s model and settings. Keep the target source unchanged. Older runs may only have whole-stage checkpoints.</p>
+        </div>
+      </section>
+
+      <div class="scan-panel">
+      <section id="tFindings" aria-label="Findings">
+        <div class="finding-tools">
+          <h2>Findings <span id="findingCount"></span></h2>
+          <div id="severityFilters" role="group" aria-label="Filter by severity"></div>
+          <label class="finding-search">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+            <input id="findingSearch" type="search" aria-label="Search findings" placeholder="Search findings" autocomplete="off" />
+          </label>
+        </div>
+        <div id="findingEmpty"></div>
+        <div id="findingWorkspace" hidden>
+          <div class="finding-browser">
+            <div id="findingRows" role="group" aria-label="Scroll to browse findings" tabindex="0"></div>
+            <div class="finding-list-footer">
+              <span id="findingRange"></span>
+            </div>
+          </div>
+          <article id="findingFocus" tabindex="-1" aria-labelledby="findingTitle">
+            <div class="finding-heading">
+              <div id="findingMeta"></div>
+              <div class="finding-modes" role="group" aria-label="Finding view">
+                <button type="button" data-view="path" aria-pressed="true">Map</button>
+                <button type="button" data-view="details" aria-pressed="false">Details</button>
+              </div>
+              <h3 id="findingTitle"></h3>
+              <button id="showFindingCode" type="button" class="source-action" aria-controls="sourcePane" aria-expanded="false">Show vulnerable code</button>
+            </div>
+            <div id="findingBody" tabindex="0" aria-label="Finding evidence"></div>
+          </article>
+        </div>
+        <section id="sourcePane" hidden aria-labelledby="sourceTitle" aria-busy="false">
+          <div class="source-toolbar">
+            <div><span class="source-icon" aria-hidden="true">&lt;/&gt;</span><h3 id="sourceTitle">Source preview</h3></div>
+            <button id="closeSource" type="button" aria-label="Close source preview">✕</button>
+          </div>
+          <div id="sourceContent"></div>
+        </section>
+      </section>
+
+      <div class="scan-secondary">
+        <details id="tTrace">
+          <summary>Live trace <span id="tLogCount"></span></summary>
+          <pre id="tLog" class="log-view"></pre>
+        </details>
+        <details id="runInfo">
+          <summary>Run details <span id="runUsage"></span></summary>
+          <p id="activeConfigLabel"></p>
+          <p><span id="sessionStatus"></span> <span id="stageElapsed"></span></p>
+          <p id="taskActivity"></p>
+          <div id="tStats"></div>
+          <p id="scanNote"></p>
+          <p id="scanFiles"></p>
+        </details>
+        <details id="exports" hidden>
+          <summary>Downloads</summary>
+          <div id="tArtifacts"></div>
+        </details>
+        <a id="reportReader" target="_blank" rel="noopener">Open report
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
+        </a>
+      </div>
+      </div>
+    </template>
+
+    <div class="w-full prompt-shell rounded-[16px]">
+      <div class="relative flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-white/[0.08]">
+        <div class="flex items-center gap-2.5 flex-1 min-w-0">
+          <svg class="w-4 h-4 text-white/45 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+          </svg>
+          <input id="folderPathInput" type="text" placeholder="/path/to/local/repository"
+                 spellcheck="false" aria-label="Target folder path"
+                 class="w-full bg-transparent font-mono text-[12.5px] text-white/90 placeholder-white/30 focus:outline-none" />
+        </div>
+        <div class="relative shrink-0">
+          <button id="browseBtn" type="button"
+                  class="px-2.5 py-1 rounded-lg text-[12px] font-medium text-white/55 hover:text-white hover:bg-white/[0.06] transition-colors">
+            Browse
+          </button>
+          <div id="repoPopover" class="hidden absolute right-0 mt-2 w-80 rounded-xl popover-surface p-1.5 z-50">
+            <div class="px-2.5 py-1.5 text-[11px] font-medium text-white/40">Recent repositories</div>
+            <div id="recentRepoList" class="max-h-64 overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-3.5 pt-3 pb-2">
+        <textarea id="promptInput" rows="2"
+                  placeholder="Research focus for this assessment — shared with the selected model…"
+                  class="w-full bg-transparent text-[14px] text-white placeholder-white/35 resize-none focus:outline-none leading-relaxed max-h-44"></textarea>
+      </div>
+
+      <div class="px-3 pb-2.5 pt-1 flex items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <div class="relative">
+            <button id="profileBtn" type="button"
+                    class="pill flex items-center gap-1.5">
+              <span id="profileValue">Cursor SDK</span>
+              <svg class="w-3 h-3 text-white/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div id="profilePopover" class="hidden absolute left-0 bottom-full mb-2 w-72 rounded-xl popover-surface p-1.5 z-50"></div>
+          </div>
+
+          <div id="modelPicker" class="relative">
+            <button id="modelBtn" type="button" class="pill flex items-center gap-1.5" aria-haspopup="true" aria-expanded="false" title="Choose the default research model">
+              <span id="modelValue">Default researcher</span>
+              <span class="text-white/40" aria-hidden="true">▾</span>
+            </button>
+            <div id="modelPopover" class="hidden absolute left-0 bottom-full mb-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl popover-surface p-2 z-50 model-popover">
+              <div class="flex items-center justify-between gap-2 px-2 py-1">
+                <span id="modelMenuTitle" class="text-[12px] text-white/70">Cursor models</span>
+                <button id="refreshModelsBtn" type="button" class="text-[11px] text-emerald-300">Refresh</button>
+              </div>
+              <p id="modelMenuHint" class="text-[11px] text-white/40 px-2 pb-2">Options come from your Cursor account.</p>
+              <input id="modelSearch" type="search" placeholder="Search models" aria-label="Search models" autocomplete="off" spellcheck="false" class="model-search hidden">
+              <div id="modelList" class="model-list" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <div id="adjustmentsPicker" class="relative">
+            <button id="adjustmentsBtn" type="button" class="pill flex items-center gap-1.5" aria-haspopup="true" aria-expanded="false" aria-controls="adjustmentsPopover">
+              Adjustments <span class="text-white/40" aria-hidden="true">▾</span>
+            </button>
+            <div id="adjustmentsPopover" class="hidden absolute left-0 bottom-full mb-2 w-72 max-h-[65vh] overflow-y-auto rounded-xl popover-surface p-2 z-50">
+              <div class="px-3 py-2 border-t border-white/10">
+                <label class="block text-[11px] text-white/60" title="Total across all phases and resumes. Leave empty for no call limit.">
+                  Model run limit
+                  <input id="maxCallsInput" type="number" min="0" step="1" placeholder="Unlimited" class="w-24 ml-2 rounded bg-white/5 px-2 py-1" />
+                </label>
+                <label class="block text-[11px] text-white/60"><input id="blindBenchmarkInput" type="checkbox" /> Blind benchmark: exclude answer catalog and verifier</label>
+                <label class="block text-[11px] text-white/60" title="Default: triage sets depth per thread; high-impact reachable threads still get all 18 lenses and 100 checks"><input id="exhaustiveDepthInput" type="checkbox" /> Exhaustive depth: 18 lenses and 100 checks on every thread</label>
+                <label class="block text-[11px] text-white/60" title="Default: only server-side application code is mapped; third-party, bundled and generated files are excluded and client-only UI files stay readable on demand"><input id="mapFrontendInput" type="checkbox" /> Also map client-only UI files</label>
+                <details class="mt-1" title="Default: only attackers who start outside a privilege boundary (anonymous users, signed-in users, untrusted input) and cross it are researched. Tick a class to research it too.">
+                  <summary class="text-[11px] text-white/60 cursor-pointer">Threat policy: also research…</summary>
+                  <label class="block text-[11px] text-white/60"><input type="checkbox" data-threat-include="internal_attackers" /> Attackers holding internal service credentials or infrastructure access</label>
+                  <label class="block text-[11px] text-white/60"><input type="checkbox" data-threat-include="admin_abuse" /> Administrators abusing their own scope</label>
+                  <label class="block text-[11px] text-white/60"><input type="checkbox" data-threat-include="local_attackers" /> Local or physical attackers</label>
+                  <label class="block text-[11px] text-white/60"><input type="checkbox" data-threat-include="misconfiguration" /> Issues that need a non-default configuration</label>
+                  <label class="block text-[11px] text-white/60"><input type="checkbox" data-threat-include="outage_fail_open" /> Fail-open behaviour during a backend outage</label>
+                  <label class="block text-[11px] text-white/60"><input type="checkbox" data-threat-include="authenticated_dos" /> Denial of service by signed-in users</label>
+                  <label class="block text-[11px] text-white/60"><input type="checkbox" data-threat-include="build_tooling" /> Build, deploy and developer tooling</label>
+                </details>
+                <details class="mt-1 text-[11px] text-white/60">
+                  <summary class="cursor-pointer">Arithmetic rules, any language (optional)</summary>
+                  <p class="my-1">Choose a JSON file of running-total rules. Name a function as path/File.ext:Symbol (any language) or module.function (Python, also checked statically for free). Each rule not settled statically becomes one research lead on that function's code.</p>
+                  <input id="rulesInput" type="file" accept=".json,application/json" aria-label="Arithmetic rules JSON" class="w-full" />
+                  <button type="button" id="clearRules" class="mt-1 underline">Clear file</button>
+                </details>
+                <label for="testImageInput" class="block text-[11px] text-white/60">Local Python test image (optional)</label>
+                <input id="testImageInput" type="text" placeholder="image@sha256:…" autocomplete="off" class="mt-1 w-full bg-white/5 rounded px-2 py-1 text-[12px]" />
+                <p class="mt-1 text-[10px] text-white/40">Enables isolated regression tests against disposable copies. Leave blank to save test plans for later review.</p>
+              </div>
+              <div class="px-2 py-1 text-[12px] text-white/70">Research models</div>
+              <div id="deepdiveModels" aria-label="Research models">
+                <div class="px-2 py-2">
+                  <label for="initialModelBtn" class="block text-[11px] text-white/50 mb-1">Primary researcher</label>
+                  <button id="initialModelBtn" type="button" class="text-left text-[12px] text-white/90 w-full hover:text-emerald-300" aria-haspopup="true" aria-expanded="false"><span id="initialModelValue">Loading models…</span> ▾</button>
+                </div>
+                <div class="px-2 py-2 border-t border-white/10">
+                  <label for="escalationModelBtn" class="block text-[11px] text-white/50 mb-1">Escalation</label>
+                  <button id="escalationModelBtn" type="button" class="text-left text-[12px] text-white/90 w-full hover:text-emerald-300" aria-haspopup="true" aria-expanded="false"><span id="escalationModelValue">Loading models…</span> ▾</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative">
+            <button id="modeBtn" type="button" class="pill flex items-center gap-1.5">
+              <span id="modeValue">Security research</span>
+              <svg class="w-3 h-3 text-white/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div id="modePopover" class="hidden absolute left-0 bottom-full mb-2 w-72 rounded-xl popover-surface p-1.5 z-50"></div>
+          </div>
+
+          <div class="relative">
+            <button id="runBtn" type="button" class="pill flex items-center gap-1.5">
+              <span id="runValue">Fresh run</span>
+              <svg class="w-3 h-3 text-white/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div id="runPopover" class="hidden absolute left-0 sm:left-auto sm:right-0 bottom-full mb-2 w-64 rounded-xl popover-surface p-1.5 z-50">
+              <button type="button" data-run="fresh" class="menu-row">
+                <div class="text-[12px] font-medium text-white">Fresh run</div>
+                <div class="text-[11px] text-white/40">Ignore previous checkpoints</div>
+              </button>
+              <button type="button" data-run="resume" class="menu-row">
+                <div class="text-[12px] font-medium text-white">Resume checkpoints</div>
+                <div class="text-[11px] text-white/40">Continue an interrupted scan of the same code</div>
+              </button>
+            </div>
+          </div>
+
+          <span class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-mono text-white/35">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400/80"></span>
+            Local process · no sandbox
+          </span>
+        </div>
+
+        <button id="submitBtn" type="button" aria-label="Run security audit"
+                class="w-8 h-8 rounded-full bg-white text-black hover:bg-white/90 active:scale-95 transition-all flex items-center justify-center shrink-0 shadow-sm disabled:opacity-50">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="suggestionRow" class="mt-3.5 flex flex-wrap items-center justify-center gap-2">
+      <button type="button" data-suggest="detect" class="chip">Start security research</button>
+      <button type="button" data-suggest="open-last" class="chip">Open last audit</button>
+    </div>
+
+  </main>
+
+  <footer class="relative z-20 w-full py-4 px-4 text-center">
+    <p class="text-[12px] font-normal tracking-tight text-[#081833]/85">
+      Comet Security Research · Local process environment
+    </p>
+  </footer>
+
+  <!-- Sessions drawer -->
+  <div id="drawerBackdrop" class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px]"></div>
+  <aside id="sessionsDrawer" class="drawer fixed top-0 right-0 h-full w-full sm:w-[420px] z-50 flex flex-col">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-white/[0.08]">
+      <div>
+        <div class="text-[13px] font-medium text-white">Audit sessions</div>
+        <div id="drawerSubtitle" class="text-[11px] text-white/40 mt-0.5">Saved locally</div>
+      </div>
+      <button id="closeDrawerBtn" type="button" class="icon-btn" aria-label="Close sessions">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <div id="sessionsList" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+  </aside>
+
+  <!-- Directory picker -->
+  <div id="browseModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-[3px]" data-close-browse></div>
+    <div class="relative w-full max-w-xl rounded-2xl popover-surface overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-white/[0.08]">
+        <div>
+          <div class="text-[13px] font-medium text-white">Choose a repository</div>
+          <div class="text-[11px] text-white/40 mt-0.5">Folders on this machine</div>
+        </div>
+        <button type="button" class="icon-btn" data-close-browse aria-label="Close">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="px-5 py-3 border-b border-white/[0.06] flex items-center gap-2 min-w-0">
+        <button id="browseHomeBtn" type="button" class="icon-btn shrink-0" title="Home">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M3 11l9-8 9 8M5 10v10h14V10" />
+          </svg>
+        </button>
+        <div id="browseBreadcrumb" class="font-mono text-[11.5px] text-white/70 truncate"></div>
+      </div>
+      <div id="browseList" class="h-[320px] overflow-y-auto p-1.5"></div>
+      <div class="px-5 py-4 border-t border-white/[0.08] flex items-center gap-2">
+        <input id="browsePathInput" type="text" spellcheck="false"
+               class="flex-1 bg-white/[0.04] border border-white/[0.08] rounded-lg px-3 py-1.5 font-mono text-[12px] text-white/90 focus:outline-none focus:border-white/25" />
+        <button id="browseUseBtn" type="button"
+                class="px-3 py-1.5 rounded-lg bg-white text-black text-[12px] font-medium hover:bg-white/90">
+          Use this folder
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <aside id="findingNotice" hidden aria-label="Finding notification">
+    <button id="openNotice" type="button">
+      <span role="status" aria-atomic="true" id="noticeText"></span>
+      <span>View map →</span>
+    </button>
+    <button type="button" id="closeNotice" aria-label="Dismiss notification">×</button>
+  </aside>
+  <script src="/static/scan.js?v=9" defer></script>
+  <script src="/static/app.js?v=ui-7" defer></script>
+</body>
+</html>

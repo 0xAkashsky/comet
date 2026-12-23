@@ -1,0 +1,32 @@
+{
+  "session": "20261204T092151-fbe1d0",
+  "status": "completed_with_warnings",
+  "models": {
+    "composer-2.5": 23
+  },
+  "completed_calls": 22,
+  "estimated_known_usd": 0.1219197,
+  "usage": {
+    "estimated_usd": 0.4719,
+    "unknown_calls": 1,
+    "calls": 23
+  },
+  "candidates": 3,
+  "verdicts": {
+    "path_traced": 3
+  },
+  "titles": [
+    {
+      "title": "Missing tenant check on document read (cross-tenant IDOR)",
+      "status": "path_traced"
+    },
+    {
+      "title": "Cross-tenant document read via document_id (IDOR)",
+      "status": "path_traced"
+    },
+    {
+      "title": "Distinct KeyError on unknown document_id",
+      "status": "path_traced"
+    }
+  ]
+}
