@@ -1,8 +1,11 @@
 <div align="center">
 
-# ☄️ Comet
+<h1>
+  <img src="./comet-logo.svg" width="36" height="36" alt="COMET Logo" />
+  COMET
+</h1>
 
-**Evidence-led security research for your own codebase.**
+**COMET (Code Oriented Multi-Layer Exploitation Toolkit)**
 
 Comet reads a repository the way a careful reviewer does, follows every way in to where it can
 do damage, and makes a language model prove each finding against code it was actually shown.
@@ -49,6 +52,12 @@ Comet is built around fixing each one.
   endpoint such as OpenRouter, LiteLLM, vLLM or Ollama.
 - **Readable results.** Markdown report, SARIF for code-scanning tools, and JSON coverage,
   triage and cost records. The report is built by code, with no final model call.
+
+## ✨ Bemchmarks
+
+<h1>
+  <img src="./benchmark-comet.png" width="736" height="736" alt="COMET Logo" />
+</h1>
 
 ## 🚀 Quick start
 
@@ -228,7 +237,7 @@ Docker is needed only for the optional sandboxed regression tests.
 
 ## 🛡️ Responsible use
 
-Comet is for reviewing code **you own or are authorized to assess**. It performs static research
+Comet is for reviewing code **you own or are authorized to assess**. It performs research
 on a local copy: it never sends traffic to a live system, and its prompts state that the target
 is your own pinned repository. Treat its findings as leads for a human reviewer, not as a
 guarantee that code is safe.
